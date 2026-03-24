@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Pronomi Possessivi – Drag & Drop</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f7ff;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+    }
+
+    h1 {
+        text-align: center;
+        color: #1a4c8b;
+    }
+
+    p {
+        text-align: center;
+    }
+
+    .container {
+        display: flex;
+        gap: 30px;
+        margin-top: 30px;
+        justify-content: space-between;
+        align-items: flex-start;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Nomen-Karten */
+    .card-area {
+        flex: 2;
+    }
+
+    .card-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        justify-content: flex-start;
+    }
+
+    .card {
+        background: white;
+        border-radius: 10px;
+        padding: 10px;
+        width: 230px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.15);
+        box-sizing: border-box;
+    }
+
+    .card.masc {
+        background: #e3f2fd;
+        border-top: 6px solid #1a4c8b;
+    }
+
+    .card.fem {
+        background: #ffe4ec;
+        border-top: 6px solid #c2185b;
+    }
+
+    .card-title {
+        font-weight: bold;
+        margin-bottom: 3px;
+    }
+
+    .card-person {
+        font-size: 0.85em;
+        color: #444;
+        margin-bottom: 5px;
+    }
+
+    .dropzone {
+        margin-top: 5px;
+        background: #ffffffaa;
+        border: 2px dashed #aaa;
+        border-radius: 8px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9em;
+        color: #777;
+        text-align: center;
+        padding: 0 4px;
+        box-sizing: border-box;
+    }
+
+    /* Pronomen-Plättchen */
+    .pronoun-area {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .pronoun-pool-title {
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .pronoun-pool {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        background: #ffffff;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.15);
+        max-height: 70vh;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .tile {
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: grab;
+        user-select: none;
+        font-size: 0.9em;
+        border: 1px solid #999;
+        background: #fafafa;
+        box-sizing: border-box;
+        white-space: nowrap;
+    }
+
+    .tile.masc {
+        background: #bbdefb;
+        border-color: #1a4c8b;
+    }
+
+    .tile.fem {
+        background: #f8bbd0;
+        border-color: #c2185b;
+    }
+
+    .tile.dragging {
+        opacity: 0.5;
+    }
+
+    /* Buttons & Resultat */
+    .controls {
+        text-align: center;
+        margin-top: 25px;
+    }
+
+    button {
+        padding: 8px 14px;
+        margin: 0 5px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95em;
+    }
+
+    #checkBtn {
+        background: #1a4c8b;
+        color: white;
+    }
+
+    #resetBtn {
+        background: #aaa;
+        color: white;
+    }
+
+    #result {
+        margin-top: 15px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .correct {
+        box-shadow: 0 0 6px 2px #2e7d32;
+    }
+
+    .incorrect {
+        box-shadow: 0 0 6px 2px #c62828;
+    }
+
+    /* Tabelle am Ende */
+    .section-title {
+        text-align: center;
+        margin-top: 40px;
+        font-size: 1.3em;
+        color: #1a4c8b;
+        font-weight: bold;
+    }
+
+    .section-subtitle {
+        text-align: center;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    table {
+        margin: 20px auto 10px auto;
+        border-collapse: collapse;
+        width: 90%;
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+
+    th {
+        background: #1a4c8b;
+        color: white;
+        padding: 8px;
+        font-size: 0.95em;
+    }
+
+    td {
+        border: 1px solid #ccc;
+        padding: 6px;
+        text-align: center;
+        min-width: 90px;
+        height: 36px;
+    }
+
+    .col-masc {
+        background: #e3f2fd;
+    }
+
+    .col-fem {
+        background: #ffe4ec;
+    }
+
+    .table-dropzone {
+        background: #f9fcff;
+        cursor: pointer;
+    }
+
+    /* Feedbackfarben für Tabelle (Aufgabe 2) */
+    .table-dropzone.correct {
+        background-color: #c8e6c9 !important; /* grünlich */
+    }
+
+    .table-dropzone.incorrect {
+        background-color: #ffcdd2 !important; /* rötlich */
+    }
+
+    /* etwas flexibler auf kleineren Bildschirmen */
+    @media (max-width: 900px) {
+        .container {
+            flex-direction: column;
+        }
+        .card-area, .pronoun-area {
+            width: 100%;
+        }
+        .card-container {
+            justify-content: center;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h1>Pronomi Possessivi – Drag &amp; Drop</h1>
+<p>Aufgabe 1: Ziehe die richtigen <b>pronomi possessivi</b> zu den Nomen. Achte auf die angegebene Person.</p>
+
+<div class="container">
+    <!-- Nomen-Karten -->
+    <div class="card-area">
+        <div class="card-container">
+
+            <!-- 1 io – il libro -->
+            <div class="card masc" data-correct="mio-libro">
+                <div class="card-title">il libro</div>
+                <div class="card-person">Person: io</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 2 tu – la penna -->
+            <div class="card fem" data-correct="tua-penna">
+                <div class="card-title">la penna</div>
+                <div class="card-person">Person: tu</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 3 lui/lei – il quaderno -->
+            <div class="card masc" data-correct="suo-quaderno">
+                <div class="card-title">il quaderno</div>
+                <div class="card-person">Person: lui/lei</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 4 noi – il cane -->
+            <div class="card masc" data-correct="nostro-cane">
+                <div class="card-title">il cane</div>
+                <div class="card-person">Person: noi</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 5 voi – la maestra -->
+            <div class="card fem" data-correct="vostra-maestra">
+                <div class="card-title">la maestra</div>
+                <div class="card-person">Person: voi</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 6 loro – lo zaino -->
+            <div class="card masc" data-correct="loro-zaino">
+                <div class="card-title">lo zaino</div>
+                <div class="card-person">Person: loro</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 7 io – i libri -->
+            <div class="card masc" data-correct="miei-libri">
+                <div class="card-title">i libri</div>
+                <div class="card-person">Person: io</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 8 tu – le biciclette -->
+            <div class="card fem" data-correct="tue-biciclette">
+                <div class="card-title">le biciclette</div>
+                <div class="card-person">Person: tu</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 9 lui/lei – i giornali -->
+            <div class="card masc" data-correct="suoi-giornali">
+                <div class="card-title">i giornali</div>
+                <div class="card-person">Person: lui/lei</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 10 noi – le case -->
+            <div class="card fem" data-correct="nostre-case">
+                <div class="card-title">le case</div>
+                <div class="card-person">Person: noi</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 11 voi – i giochi -->
+            <div class="card masc" data-correct="vostri-giochi">
+                <div class="card-title">i giochi</div>
+                <div class="card-person">Person: voi</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+            <!-- 12 loro – le chiavi -->
+            <div class="card fem" data-correct="loro-chiavi">
+                <div class="card-title">le chiavi</div>
+                <div class="card-person">Person: loro</div>
+                <div class="dropzone">Zieh das passende Pronomen hierher</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Pronomen-Plättchen (Aufgabe 1) -->
+    <div class="pronoun-area">
+        <div class="pronoun-pool-title">Zieh die passenden<br>Pronomi hier heraus:</div>
+        <div class="pronoun-pool" id="pronounPool">
+            <!-- zu: mio-libro -->
+            <div class="tile masc" draggable="true" id="p1" data-key="mio-libro" data-pool="pronounPool">il mio</div>
+            <!-- zu: tua-penna -->
+            <div class="tile fem" draggable="true" id="p2" data-key="tua-penna" data-pool="pronounPool">la tua</div>
+            <!-- zu: suo-quaderno -->
+            <div class="tile masc" draggable="true" id="p3" data-key="suo-quaderno" data-pool="pronounPool">il suo</div>
+            <!-- zu: nostro-cane -->
+            <div class="tile masc" draggable="true" id="p4" data-key="nostro-cane" data-pool="pronounPool">il nostro</div>
+            <!-- zu: vostra-maestra -->
+            <div class="tile fem" draggable="true" id="p5" data-key="vostra-maestra" data-pool="pronounPool">la vostra</div>
+            <!-- zu: loro-zaino -->
+            <div class="tile masc" draggable="true" id="p6" data-key="loro-zaino" data-pool="pronounPool">il loro</div>
+
+            <!-- zu: miei-libri -->
+            <div class="tile masc" draggable="true" id="p7" data-key="miei-libri" data-pool="pronounPool">i miei</div>
+            <!-- zu: tue-biciclette -->
+            <div class="tile fem" draggable="true" id="p8" data-key="tue-biciclette" data-pool="pronounPool">le tue</div>
+            <!-- zu: suoi-giornali -->
+            <div class="tile masc" draggable="true" id="p9" data-key="suoi-giornali" data-pool="pronounPool">i suoi</div>
+            <!-- zu: nostre-case -->
+            <div class="tile fem" draggable="true" id="p10" data-key="nostre-case" data-pool="pronounPool">le nostre</div>
+            <!-- zu: vostri-giochi -->
+            <div class="tile masc" draggable="true" id="p11" data-key="vostri-giochi" data-pool="pronounPool">i vostri</div>
+            <!-- zu: loro-chiavi -->
+            <div class="tile fem" draggable="true" id="p12" data-key="loro-chiavi" data-pool="pronounPool">le loro</div>
+        </div>
+    </div>
+</div>
+
+<div class="section-title">Aufgabe 2: Tabelle der pronomi possessivi</div>
+<p class="section-subtitle">
+    Ordne die <b>vollständigen Ausdrücke</b> (Artikel + Pronomen + Nomen) in die richtige Zeile und Spalte.
+</p>
+
+<table>
+    <tr>
+        <th>Person</th>
+        <th class="col-masc">Singular</th>
+        <th class="col-masc">Plural</th>
+        <th class="col-fem">Singular</th>
+        <th class="col-fem">Plural</th>
+    </tr>
+    <tr>
+        <td>io</td>
+        <td class="table-dropzone" data-correct="io-masc-sg"></td>
+        <td class="table-dropzone" data-correct="io-masc-pl"></td>
+        <td class="table-dropzone" data-correct="io-fem-sg"></td>
+        <td class="table-dropzone" data-correct="io-fem-pl"></td>
+    </tr>
+    <tr>
+        <td>tu</td>
+        <td class="table-dropzone" data-correct="tu-masc-sg"></td>
+        <td class="table-dropzone" data-correct="tu-masc-pl"></td>
+        <td class="table-dropzone" data-correct="tu-fem-sg"></td>
+        <td class="table-dropzone" data-correct="tu-fem-pl"></td>
+    </tr>
+    <tr>
+        <td>lui/lei</td>
+        <td class="table-dropzone" data-correct="lui-masc-sg"></td>
+        <td class="table-dropzone" data-correct="lui-masc-pl"></td>
+        <td class="table-dropzone" data-correct="lui-fem-sg"></td>
+        <td class="table-dropzone" data-correct="lui-fem-pl"></td>
+    </tr>
+    <tr>
+        <td>noi</td>
+        <td class="table-dropzone" data-correct="noi-masc-sg"></td>
+        <td class="table-dropzone" data-correct="noi-masc-pl"></td>
+        <td class="table-dropzone" data-correct="noi-fem-sg"></td>
+        <td class="table-dropzone" data-correct="noi-fem-pl"></td>
+    </tr>
+    <tr>
+        <td>voi</td>
+        <td class="table-dropzone" data-correct="voi-masc-sg"></td>
+        <td class="table-dropzone" data-correct="voi-masc-pl"></td>
+        <td class="table-dropzone" data-correct="voi-fem-sg"></td>
+        <td class="table-dropzone" data-correct="voi-fem-pl"></td>
+    </tr>
+    <tr>
+        <td>loro</td>
+        <td class="table-dropzone" data-correct="loro-masc-sg"></td>
+        <td class="table-dropzone" data-correct="loro-masc-pl"></td>
+        <td class="table-dropzone" data-correct="loro-fem-sg"></td>
+        <td class="table-dropzone" data-correct="loro-fem-pl"></td>
+    </tr>
+</table>
+
+<div class="pronoun-pool-title">Kärtchen für die Tabelle (Aufgabe 2):</div>
+<div class="pronoun-pool" id="tablePool">
+    <!-- io -->
+    <div class="tile masc" draggable="true" id="t1" data-key="io-masc-sg" data-pool="tablePool">il mio zaino</div>
+    <div class="tile masc" draggable="true" id="t2" data-key="io-masc-pl" data-pool="tablePool">i miei zaini</div>
+    <div class="tile fem" draggable="true" id="t3" data-key="io-fem-sg" data-pool="tablePool">la mia penna</div>
+    <div class="tile fem" draggable="true" id="t4" data-key="io-fem-pl" data-pool="tablePool">le mie penne</div>
+
+    <!-- tu -->
+    <div class="tile masc" draggable="true" id="t5" data-key="tu-masc-sg" data-pool="tablePool">il tuo libro</div>
+    <div class="tile masc" draggable="true" id="t6" data-key="tu-masc-pl" data-pool="tablePool">i tuoi libri</div>
+    <div class="tile fem" draggable="true" id="t7" data-key="tu-fem-sg" data-pool="tablePool">la tua casa</div>
+    <div class="tile fem" draggable="true" id="t8" data-key="tu-fem-pl" data-pool="tablePool">le tue case</div>
+
+    <!-- lui/lei -->
+    <div class="tile masc" draggable="true" id="t9" data-key="lui-masc-sg" data-pool="tablePool">il suo quaderno</div>
+    <div class="tile masc" draggable="true" id="t10" data-key="lui-masc-pl" data-pool="tablePool">i suoi quaderni</div>
+    <div class="tile fem" draggable="true" id="t11" data-key="lui-fem-sg" data-pool="tablePool">la sua bicicletta</div>
+    <div class="tile fem" draggable="true" id="t12" data-key="lui-fem-pl" data-pool="tablePool">le sue biciclette</div>
+
+    <!-- noi -->
+    <div class="tile masc" draggable="true" id="t13" data-key="noi-masc-sg" data-pool="tablePool">il nostro cane</div>
+    <div class="tile masc" draggable="true" id="t14" data-key="noi-masc-pl" data-pool="tablePool">i nostri cani</div>
+    <div class="tile fem" draggable="true" id="t15" data-key="noi-fem-sg" data-pool="tablePool">la nostra scuola</div>
+    <div class="tile fem" draggable="true" id="t16" data-key="noi-fem-pl" data-pool="tablePool">le nostre scuole</div>
+
+    <!-- voi -->
+    <div class="tile masc" draggable="true" id="t17" data-key="voi-masc-sg" data-pool="tablePool">il vostro gioco</div>
+    <div class="tile masc" draggable="true" id="t18" data-key="voi-masc-pl" data-pool="tablePool">i vostri giochi</div>
+    <div class="tile fem" draggable="true" id="t19" data-key="voi-fem-sg" data-pool="tablePool">la vostra maestra</div>
+    <div class="tile fem" draggable="true" id="t20" data-key="voi-fem-pl" data-pool="tablePool">le vostre maestre</div>
+
+    <!-- loro -->
+    <div class="tile masc" draggable="true" id="t21" data-key="loro-masc-sg" data-pool="tablePool">il loro giornale</div>
+    <div class="tile masc" draggable="true" id="t22" data-key="loro-masc-pl" data-pool="tablePool">i loro giornali</div>
+    <div class="tile fem" draggable="true" id="t23" data-key="loro-fem-sg" data-pool="tablePool">la loro chiave</div>
+    <div class="tile fem" draggable="true" id="t24" data-key="loro-fem-pl" data-pool="tablePool">le loro chiavi</div>
+</div>
+
+<div class="controls">
+    <button id="checkBtn">Überprüfen</button>
+    <button id="resetBtn">Zurücksetzen</button>
+    <div id="result"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const pronounPool = document.getElementById('pronounPool');
+    const tablePool = document.getElementById('tablePool');
+
+    // Helfer zum Durchmischen der Kärtchen
+    function shuffleChildren(container) {
+        if (!container) return;
+        const children = Array.from(container.children);
+        for (let i = children.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [children[i], children[j]] = [children[j], children[i]];
+        }
+        children.forEach(ch => container.appendChild(ch));
+    }
+
+    // Kärtchen in beiden Pools mischen
+    shuffleChildren(pronounPool);
+    shuffleChildren(tablePool);
+
+    // --- Drag & Drop für alle Kärtchen ---
+
+    const tiles = document.querySelectorAll('.tile');
+    const dropzones = document.querySelectorAll(
+        '.dropzone, .table-dropzone, #pronounPool, #tablePool'
+    );
+
+    tiles.forEach(tile => {
+        tile.addEventListener('dragstart', function (e) {
+            e.dataTransfer.setData('text/plain', this.id);
+            setTimeout(() => this.classList.add('dragging'), 0);
+        });
+
+        tile.addEventListener('dragend', function () {
+            this.classList.remove('dragging');
+        });
+    });
+
+    dropzones.forEach(zone => {
+        zone.addEventListener('dragover', function (e) {
+            e.preventDefault(); // erlaubt Drop
+        });
+
+        zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            const tileId = e.dataTransfer.getData('text/plain');
+            const tile = document.getElementById(tileId);
+            if (!tile) return;
+
+            const isSingleZone = this.classList.contains('dropzone') ||
+                                 this.classList.contains('table-dropzone');
+
+            if (isSingleZone) {
+                const existingTile = this.querySelector('.tile');
+                if (existingTile && existingTile !== tile) {
+                    const homePoolId = existingTile.dataset.pool;
+                    const homePool = document.getElementById(homePoolId) || pronounPool;
+                    homePool.appendChild(existingTile);
+                }
+
+                // Platzhaltertext bei Aufgabe 1 entfernen
+                if (this.classList.contains('dropzone') &&
+                    this.textContent.includes('Zieh das passende Pronomen')) {
+                    this.textContent = '';
+                }
+            }
+
+            this.appendChild(tile);
+        });
+    });
+
+    // --- Überprüfen-Button: Aufgabe 1 + Aufgabe 2 ---
+
+    const checkBtn = document.getElementById('checkBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultDiv = document.getElementById('result');
+
+    checkBtn.addEventListener('click', function () {
+        const cardResult = checkCards();
+        const tableResult = checkTableCards();
+        resultDiv.textContent =
+            `Aufgabe 1: ${cardResult.correct} von ${cardResult.total} richtig. ` +
+            `| Aufgabe 2: ${tableResult.correct} von ${tableResult.total} richtig.`;
+    });
+
+    resetBtn.addEventListener('click', function () {
+        resetAll();
+    });
+
+    function checkCards() {
+        const cards = document.querySelectorAll('.card');
+        let correctCount = 0;
+
+        cards.forEach(card => {
+            card.classList.remove('correct', 'incorrect');
+            const neededKey = card.dataset.correct;
+            const dropzone = card.querySelector('.dropzone');
+            const tile = dropzone.querySelector('.tile');
+
+            if (!tile) {
+                card.classList.add('incorrect');
+                return;
+            }
+
+            const givenKey = tile.dataset.key;
+            if (neededKey === givenKey) {
+                card.classList.add('correct');
+                correctCount++;
+            } else {
+                card.classList.add('incorrect');
+            }
+        });
+
+        return { correct: correctCount, total: cards.length };
+    }
+
+    function checkTableCards() {
+        const zones = document.querySelectorAll('.table-dropzone');
+        let correctCount = 0;
+        const total = zones.length;
+
+        zones.forEach(zone => {
+            zone.classList.remove('correct', 'incorrect');
+            const neededKey = zone.dataset.correct;
+            const tile = zone.querySelector('.tile');
+
+            if (!tile) {
+                zone.classList.add('incorrect');
+                return;
+            }
+
+            const givenKey = tile.dataset.key;
+            if (neededKey === givenKey) {
+                zone.classList.add('correct');
+                correctCount++;
+            } else {
+                zone.classList.add('incorrect');
+            }
+        });
+
+        return { correct: correctCount, total: total };
+    }
+
+    function resetAll() {
+        // Alle Kärtchen zurück in ihren Ursprungs-Pool
+        const allTiles = document.querySelectorAll('.tile');
+        allTiles.forEach(tile => {
+            const homePoolId = tile.dataset.pool;
+            const homePool = document.getElementById(homePoolId) || pronounPool;
+            homePool.appendChild(tile);
+        });
+
+        // Platzhalter und Markierungen bei Aufgabe 1 zurücksetzen
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            const dz = card.querySelector('.dropzone');
+            dz.textContent = 'Zieh das passende Pronomen hierher';
+            card.classList.remove('correct', 'incorrect');
+        });
+
+        // Markierungen bei Aufgabe 2 zurücksetzen
+        const tableZones = document.querySelectorAll('.table-dropzone');
+        tableZones.forEach(zone => {
+            zone.classList.remove('correct', 'incorrect');
+        });
+
+        // Kärtchen in beiden Pools neu mischen
+        shuffleChildren(pronounPool);
+        shuffleChildren(tablePool);
+
+        resultDiv.textContent = '';
+    }
+
+});
+</script>
+
+</body>
+</html>
